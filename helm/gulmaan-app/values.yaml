@@ -1,0 +1,43 @@
+replicaCount: 2
+
+nameOverride: gulmaan-app
+fullnameOverride: gulmaan-app
+
+
+
+
+image:
+  repository: nginx
+  tag: latest
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 300m
+    memory: 256Mi
+
+service:
+  type: ClusterIP
+  port: 80
+
+serviceAccount:
+  create: false
+  name: ""
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts: []
+  tls: []
+
+httpRoute:
+  enabled: false
+  parentRefs: []
+  hostnames: []
+  rules: []
+  filters: []
+  annotations: {}
+
