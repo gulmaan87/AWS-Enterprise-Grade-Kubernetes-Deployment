@@ -1,12 +1,20 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
 metadata:
   name: {{ .Chart.Name }}
 spec:
   replicas: {{ .Values.replicaCount }}
+
+  strategy:
+    blueGreen:
+      activeService: {{ .Chart.Name }}-active
+      previewService: {{ .Chart.Name }}-preview
+      autoPromotionEnabled: false
+
   selector:
     matchLabels:
       app: {{ .Chart.Name }}
+
   template:
     metadata:
       labels:
