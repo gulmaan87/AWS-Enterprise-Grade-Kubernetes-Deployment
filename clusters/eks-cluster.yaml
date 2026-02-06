@@ -1,0 +1,28 @@
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: enterprise-eks
+  region: ap-south-1
+  version: "1.29"
+
+vpc:
+  nat:
+    gateway: Single   # cost-optimized for student accounts
+  clusterEndpoints:
+    publicAccess: true
+    privateAccess: true
+
+managedNodeGroups:
+  - name: on-demand-ng
+    instanceTypes:
+      - t3.small
+      - t3.medium
+      - t2.medium
+    minSize: 1
+    maxSize: 3
+    desiredCapacity: 2
+    volumeSize: 20
+    privateNetworking: true
+    labels:
+      role: worker
