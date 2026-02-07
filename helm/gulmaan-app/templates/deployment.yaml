@@ -15,6 +15,7 @@ spec:
     matchLabels:
       app: {{ .Chart.Name }}
 
+  
   template:
     metadata:
       labels:
@@ -27,3 +28,9 @@ spec:
         - containerPort: 80
         resources:
 {{ toYaml .Values.resources | indent 10 }}
+  env:
+- name: DB_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: gulmaan-app-secret
+      key: DB_PASSWORD
