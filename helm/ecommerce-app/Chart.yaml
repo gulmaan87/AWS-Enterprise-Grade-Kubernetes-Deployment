@@ -1,0 +1,6 @@
+apiVersion: v2
+name: ecommerce-app
+description: E-commerce application Helm chart
+type: application
+version: 1.0.0
+appVersion: "1.0"

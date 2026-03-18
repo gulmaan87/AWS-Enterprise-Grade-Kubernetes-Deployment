@@ -1,0 +1,75 @@
+name: Build & Push E-Commerce Docker Image to ECR
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'client/**'
+      - 'server/**'
+
+env:
+  AWS_REGION: ap-south-1
+  ECR_REGISTRY: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.ap-south-1.amazonaws.com
+  IMAGE_TAG: ${{ github.sha }}
+
+jobs:
+  build-and-push-client:
+    name: Build & Push Frontend (client)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build, tag, and push client image
+        run: |
+          docker build -t $ECR_REGISTRY/ecommerce-client:$IMAGE_TAG \
+                       -t $ECR_REGISTRY/ecommerce-client:latest \
+                       ./client
+          docker push $ECR_REGISTRY/ecommerce-client:$IMAGE_TAG
+          docker push $ECR_REGISTRY/ecommerce-client:latest
+
+      - name: Update values-dev.yaml with new image tag
+        run: |
+          sed -i "s|tag: .*|tag: $IMAGE_TAG|" \
+            k8s-gitops-config/apps/ecommerce-app/values-dev.yaml
+        # NOTE: This step assumes both repos are in the same GitHub org/user.
+        # If they are separate repos, update values-dev.yaml in a separate workflow
+        # or use a repository_dispatch event.
+
+  build-and-push-api:
+    name: Build & Push Backend (api)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build, tag, and push api image
+        run: |
+          docker build -t $ECR_REGISTRY/ecommerce-api:$IMAGE_TAG \
+                       -t $ECR_REGISTRY/ecommerce-api:latest \
+                       ./server
+          docker push $ECR_REGISTRY/ecommerce-api:$IMAGE_TAG
+          docker push $ECR_REGISTRY/ecommerce-api:latest
